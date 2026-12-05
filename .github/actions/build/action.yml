@@ -9,7 +9,7 @@ inputs:
     description: "Newline-separated list of <registry>/<repository> used to build refs"
     required: false
   upstream-ref:
-    description: "Optional upstream ref override (e.g. 0.34.1); if omitted, the latest upstream release tag is used"
+    description: "Optional upstream ref override (e.g. 0.35.0); if omitted, the latest upstream release tag is used"
     required: false
 
 outputs:
@@ -35,7 +35,7 @@ outputs:
     description: "Built image digest"
     value: ${{ steps.build.outputs.digest }}
   crawl-tag:
-    description: "Upstream version tag (e.g. 0.34.1)"
+    description: "Upstream version tag (e.g. 0.35.0)"
     value: ${{ steps.compute.outputs.crawl-tag }}
   metadata:
     description: "Built image metadata"

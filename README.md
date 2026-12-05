@@ -14,7 +14,7 @@ Images are published to GitHub Container Registry, Forgejo, and Docker Hub:
 docker run -d -p 8080:8080 -v dcss-data:/data treyturner/dcss
 ```
 
-Then open `http://localhost:8080` in a browser. The WebTiles lobby uses a bundled `banner.html` override for the ANSI-style title card and matching login and account controls.
+Then open `http://localhost:8080` in a browser.
 
 The entrypoint caps the soft open-file limit at 4096 (preserving lower limits) to prevent slow Webtiles game launches on hosts with high defaults. The hard limit is unchanged.
 
@@ -24,8 +24,8 @@ Every push to `main` builds and publishes a **dev** image. When ready, a dev ima
 
 | Tag | Description |
 | --- | --- |
-| `<version>-dev` | Development build from `main` (e.g. `0.34.1-dev`) |
-| `<version>` | Stable release promoted from the corresponding dev tag (e.g. `0.34.1`) |
+| `<version>-dev` | Development build from `main` (e.g. `0.35.0-dev`) |
+| `<version>` | Stable release promoted from the corresponding dev tag (e.g. `0.35.0`) |
 | `latest` | Points to the most recent stable release |
 
 ## Configuration
