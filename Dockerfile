@@ -67,6 +67,8 @@ COPY --from=builder /wheels /wheels
 RUN pip install --no-cache-dir --no-deps /wheels/*.whl \
     && rm -rf /wheels
 
+# Override only the WebTiles lobby banner; keep the upstream client templates.
+COPY --chmod=644 banner.html /app/source/webserver/templates/banner.html
 COPY --chmod=+x entrypoint.sh /app/entrypoint.sh
 
 VOLUME ["/data"]

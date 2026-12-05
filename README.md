@@ -14,7 +14,7 @@ Images are published to GitHub Container Registry, Forgejo, and Docker Hub:
 docker run -d -p 8080:8080 -v dcss-data:/data treyturner/dcss
 ```
 
-Then open `http://localhost:8080` in a browser.
+Then open `http://localhost:8080` in a browser. The WebTiles lobby uses a bundled `banner.html` override for the ANSI-style title card and matching login and account controls.
 
 The entrypoint caps the soft open-file limit at 4096 (preserving lower limits) to prevent slow Webtiles game launches on hosts with high defaults. The hard limit is unchanged.
 
