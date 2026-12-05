@@ -1,0 +1,153 @@
+<style>
+#lobby {background:#000;color:#ded5ec;min-height:100vh;box-sizing:border-box}
+#lobby a {color:#c6b6ff;text-underline-offset:3px}
+#lobby a:hover {color:#fff1d5}
+#lobby :focus-visible {outline:2px solid #ffd166;outline-offset:3px}
+#lobby #banner {overflow:clip;display:flow-root}
+.dcss-title {position:relative;left:50%;transform:translateX(-50%);width:57ch;margin:24px 0 14px;padding-top:28px;font:bold 20px/1 "DejaVu Sans Mono",monospace}
+.dcss-title header {text-align:center;transform:translateX(3px);font:bold 16px monospace;letter-spacing:.42em;color:#aca1ef;margin-bottom:14px}
+.dcss-title pre {font:inherit;margin:0;position:relative;left:-2ch}
+.dcss-title .orb {padding-left:5ch}
+.dcss-star {position:absolute;top:6px;color:#625ab0}
+.dcss-greeting {text-align:center;margin:.75rem 0}
+#lobby #play_now {text-align:center;margin-top:.75rem}
+#lobby #play_now > span {display:block;margin-top:.3rem}
+#lobby #play_now > span:first-of-type {margin-top:.75rem}
+#lobby #play_now > span > br:first-child {display:none}
+#lobby > .login_placeholder {width:590px;max-width:100%;margin:0 auto}
+#lobby #login {position:relative;float:none;text-align:center;font:14px system-ui}
+#lobby #login_message {position:absolute;bottom:100%;left:0;right:0;margin-bottom:4px}
+#lobby #login_message.dcss-login-failed,#lobby #login_message.dcss-login-success {width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#lobby #login_form .dcss-rejected {animation:dcss-reject-color 3s ease-out,dcss-reject-shake .32s ease-in-out}
+@keyframes dcss-reject-color {
+  0%,15% {background:#ff656b;border-color:#ff656b}
+  100% {background:#ffd166;border-color:#ffd166}
+}
+@keyframes dcss-reject-shake {
+  25%,75% {transform:translateX(-5px)}
+  50% {transform:translateX(5px)}
+}
+@media (prefers-reduced-motion:reduce) {
+  #lobby #login_form .dcss-rejected {animation:dcss-reject-color 3s ease-out}
+}
+#lobby #login_form:not([style*="display: none"]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px 12px;align-items:end;margin:0 0 10px}
+#lobby #login_form label {grid-row:1;text-align:left;font-weight:600}
+#lobby #login_form label[for="password"] {grid-column:2}
+#lobby #login_form input {grid-row:2;box-sizing:border-box;min-width:0;min-height:42px;font:inherit;border-radius:4px;padding:8px 11px}
+#lobby #username,#lobby #password {color:#fff1d5;background:#302649;border:1px solid #74618f;text-align:left}
+#lobby #login_form input[type=submit] {grid-column:3;color:#271909;background:#ffd166;border:1px solid #ffd166;font-weight:750;padding-inline:22px;cursor:pointer}
+#lobby #login_form input[type=submit]:hover {background:#ffe39a}
+#lobby #login .extra_links {font-size:0}
+#lobby #login .extra_links a {font-size:14px;margin:0 8px}
+#lobby :is(#register,#change_email,#change_password,#rc_edit) {
+  position:fixed;left:50% !important;top:50% !important;transform:translate(-50%,-50%);
+  box-sizing:border-box;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);
+  overflow:auto;overflow-wrap:anywhere;padding:20px;border:1px solid #74618f;
+  border-radius:6px;background:#080711;color:#ded5ec;font:14px system-ui;
+}
+#lobby :is(#register,#change_email,#change_password,#rc_edit) form {margin:0}
+#lobby :is(#register,#change_email,#change_password,#rc_edit) form br {display:none}
+#lobby :is(#register,#change_email,#change_password,#rc_edit) label {
+  display:block;float:none;width:auto;margin:10px 0 6px;text-align:left;font-weight:600;
+}
+#lobby :is(#register,#change_email,#change_password,#rc_edit) input {
+  box-sizing:border-box;min-height:42px;border:1px solid #74618f;border-radius:4px;
+  padding:8px 11px;font:inherit;
+}
+#lobby :is(#register,#change_email,#change_password,#rc_edit) input.text {
+  display:block;width:100%;background:#302649;color:#fff1d5;
+}
+#lobby :is(#register,#change_email,#change_password,#rc_edit) input.button {
+  float:none;margin:12px 6px 0 0;background:#302649;color:#ded5ec;cursor:pointer;
+}
+#lobby :is(#register,#change_email,#change_password,#rc_edit) input[type=submit] {
+  background:#ffd166;color:#271909;border-color:#ffd166;font-weight:750;
+}
+#lobby :is(#register,#change_email,#change_password,#rc_edit) input[type=submit]:hover {background:#ffe39a}
+#lobby #rc_edit {width:min(850px,calc(100% - 24px))}
+#lobby #rc_edit textarea {
+  display:block;box-sizing:border-box;width:100%;height:min(25em,55dvh);
+  padding:10px 12px;border:1px solid #74618f;border-radius:4px;
+  background:#302649;color:#fff1d5;font:14px/1.4 monospace;resize:vertical;
+}
+#lobby #rc_edit #rc_submit {float:none !important}
+@media(max-width:480px) {
+  #lobby #login_form:not([style*="display: none"]) {grid-template-columns:minmax(0,1fr)}
+  #lobby #login_form label,#lobby #login_form label[for="password"],
+  #lobby #login_form input,#lobby #login_form input[type=submit] {grid-area:auto}
+}
+</style>
+<div class="dcss-title" role="img" aria-label="Dungeon Crawl Stone Soup">
+{% whitespace all %}<span aria-hidden="true" class="dcss-star" style="left:25%">·</span><span aria-hidden="true" class="dcss-star" style="right:25%">·</span><header aria-hidden="true">DUNGEON CRAWL</header><pre aria-hidden="true" class="orb">                                <span style="color:#625ab0">+</span>
+             <span style="color:#625ab0">▄</span><span style="color:#625ab0">▄</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▄</span>             <span style="color:#625ab0">▄</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▄</span><span style="color:#625ab0">▄</span>
+      <span aria-hidden="true" style="color:#625ab0">·</span>    <span style="color:#625ab0">▄</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▀</span>   <span style="color:#625ab0">▀</span><span style="color:#625ab0">▒</span>    <span style="color:#ffb52b">·</span>      <span style="color:#625ab0">▒</span><span style="color:#625ab0">▀</span>   <span style="color:#625ab0">▀</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▄</span>
+          <span style="color:#625ab0">▓</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▀</span>     <span style="color:#625ab0">░</span>             <span style="color:#625ab0">░</span>     <span style="color:#625ab0">▀</span><span style="color:#625ab0">▓</span><span style="color:#625ab0">▓</span>
+          <span style="color:#413767">▓</span><span style="color:#413767">▒</span>      <span style="color:#453969">▒</span>    <span style="color:#ffb52b">▄</span><span style="color:#ffb52b">▀</span><span style="color:#ffb52b">▀</span><span style="color:#ffb52b">▀</span><span style="color:#ffb52b">▄</span>    <span style="color:#453969">▒</span>     <span style="color:#413767">▒</span><span style="color:#413767">▓</span>     <span aria-hidden="true" style="color:#625ab0">+</span>
+          <span style="color:#413767">▒</span><span style="color:#413767">░</span>      <span style="color:#453969">▒</span> <span aria-hidden="true" style="color:#ffb52b">·</span> <span style="color:#fff4bf">█</span> <span style="color:#ffb52b">▄</span><span style="color:#fff4bf">█</span><span style="color:#fff4bf">█</span> <span style="color:#fff4bf">█</span>   <span style="color:#453969">▒</span>     <span style="color:#413767">░</span><span style="color:#413767">▒</span>
+    <span aria-hidden="true" style="color:#625ab0">+</span>     <span style="color:#51457b">▒</span><span style="color:#51457b">░</span>      <span style="color:#453969">░</span>   <span style="color:#ffb52b">█</span><span style="color:#ffb52b">▓</span><span style="color:#ffb52b">█</span><span style="color:#ffb52b">█</span><span style="color:#ffb52b">█</span><span style="color:#ffb52b">▓</span><span style="color:#ffb52b">█</span> <span aria-hidden="true" style="color:#ffb52b">+</span> <span style="color:#453969">░</span>     <span style="color:#51457b">░</span><span style="color:#51457b">▒</span>
+          <span style="color:#51457b">▒</span><span style="color:#51457b">░</span>      <span style="color:#453969">░</span>    <span style="color:#ffb52b">▀</span><span style="color:#ffb52b">█</span><span style="color:#ffb52b">█</span><span style="color:#ffb52b">█</span><span style="color:#ffb52b">▀</span>    <span style="color:#453969">░</span>     <span style="color:#51457b">░</span><span style="color:#51457b">▒</span>
+          <span style="color:#3e345d">▒</span>           <span aria-hidden="true" style="color:#ffb52b">·</span>                <span style="color:#3e345d">▒</span>    <span aria-hidden="true" style="color:#625ab0">·</span>
+          <span style="color:#3e345d">░</span>             <span style="color:#875b30">░</span> <span style="color:#875b30">░</span>            <span style="color:#3e345d">░</span>
+       <span aria-hidden="true" style="color:#625ab0">·</span>  <span style="color:#3e345d">░</span>            <span style="color:#926132">░</span><span style="color:#926132">▒</span> <span style="color:#926132">▒</span><span style="color:#926132">░</span>           <span style="color:#3e345d">░</span>       <span aria-hidden="true" style="color:#625ab0">+</span>
+                     <span style="color:#a06a31">░</span> <span style="color:#a06a31">▒</span><span style="color:#a06a31">░</span> <span style="color:#a06a31">░</span><span style="color:#a06a31">▒</span> <span style="color:#a06a31">░</span>
+                  <span style="color:#bc8039">░</span>  <span style="color:#bc8039">░</span><span style="color:#bc8039">▒</span> <span style="color:#bc8039">▒</span><span style="color:#bc8039">░</span> <span style="color:#bc8039">░</span><span style="color:#bc8039">▒</span>  <span style="color:#bc8039">░</span></pre><pre aria-hidden="true"><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffcf59">█</span><span style="color:#ffcf59"> </span><span style="color:#ffcf59">█</span><span style="color:#ffcf59"> </span><span style="color:#ffcf59"> </span><span style="color:#ffcf59">█</span><span style="color:#ffcf59"> </span><span style="color:#ffcf59">█</span><span style="color:#ffcf59">█</span><span style="color:#ffcf59">█</span><span style="color:#ffcf59">█</span><span style="color:#ffcf59"> </span><span style="color:#ffcf59"> </span><span style="color:#ffcf59"> </span><span style="color:#ffcf59"> </span><span style="color:#ffcf59">█</span><span style="color:#ffcf59">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span>
+<span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3"> </span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#ffcf59">█</span><span style="color:#9b3640">▓</span><span style="color:#ffcf59">█</span><span style="color:#ffcf59">█</span><span style="color:#ffcf59"> </span><span style="color:#ffcf59">█</span><span style="color:#9b3640">▓</span><span style="color:#ffcf59">█</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#ffcf59"> </span><span style="color:#ffcf59"> </span><span style="color:#ffcf59"> </span><span style="color:#ffcf59">█</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span>
+<span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3">█</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#ffe9b3"> </span><span style="color:#ffe9b3"> </span>
+<span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span>
+<span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48">█</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span>
+<span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#9b3640">▓</span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span>
+<span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span><span style="color:#df9a48"> </span></pre>
+</div>
+{% if username %}<div class="dcss-greeting">Hello, {{ username }}!</div>{% end %}
+<script>
+(function () {
+  var banner = document.getElementById("banner");
+  var viewport = document.querySelector('meta[name="viewport"]');
+  if (viewport) viewport.content = "width=device-width, initial-scale=1";
+  var usernameLabel = document.querySelector('#login_form label[for="username"]');
+  var passwordLabel = document.querySelector('#login_form label[for="password"]');
+  if (usernameLabel) usernameLabel.textContent = "Username";
+  if (passwordLabel) passwordLabel.textContent = "Password";
+  var registerLabel = document.querySelector('#register_form label[for="username"]');
+  if (registerLabel) registerLabel.htmlFor = "reg_username";
+  var login = document.querySelector("#lobby > .login_placeholder");
+  if (banner && login && banner.parentNode === login.parentNode) {
+    login.before(banner);
+  }
+  var play = document.getElementById("play_now");
+  if (play) {
+    function tidyGameRows() {
+      Array.prototype.forEach.call(play.children, function (row) {
+        if (row.tagName !== "SPAN") return;
+        Array.prototype.forEach.call(row.childNodes, function (node) {
+          if (node.nodeType === 3 && node.nodeValue.trim() === "|") node.remove();
+        });
+      });
+    }
+    new MutationObserver(tidyGameRows).observe(play, {childList:true});
+    tidyGameRows();
+  }
+  var status = document.getElementById("login_message");
+  var password = document.getElementById("password");
+  var submit = document.querySelector("#login_form input[type=submit]");
+  if (!login || !status || !password || !submit) return;
+  status.setAttribute("role", "status");
+  var resetTimer;
+  new MutationObserver(function () {
+    var message = status.textContent.trim();
+    var failed = login.contains(status) && message === "Login failed.";
+    status.classList.toggle("dcss-login-success", message.indexOf("Logged in as ") === 0);
+    status.classList.toggle("dcss-login-failed", failed);
+    if (!failed) return;
+    password.value = "";
+    password.focus();
+    submit.classList.remove("dcss-rejected");
+    void submit.offsetWidth;
+    submit.classList.add("dcss-rejected");
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(function () {
+      submit.classList.remove("dcss-rejected");
+    }, 3000);
+  }).observe(status, {childList:true, characterData:true, subtree:true});
+}());
+</script>
