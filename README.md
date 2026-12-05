@@ -1,5 +1,7 @@
 # docker-dcss
 
+![Dungeon Crawl Stone Soup title screen screen capture from the WebTiles lobby](docs/dcss-title.png)
+
 Packages the open source turn-based CRPG [Dungeon Crawl Stone Soup](https://crawl.develz.org/) as a standalone server with webtiles support, allowing you to play in a browser from anywhere.
 
 Images are published to GitHub Container Registry, Forgejo, and Docker Hub:
