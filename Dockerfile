@@ -34,10 +34,18 @@ RUN set -eux \
        fi \
     && printf '%s' "${CRAWL_TAG}" > /tmp/crawl-tag \
     && mkdir /build \
-    && git clone ${CRAWL_REPO} --depth 1 /build/crawl \
-    && cd /build/crawl \
-    && git fetch origin tag "${CRAWL_TAG}" --no-tags \
-    && git checkout tags/"${CRAWL_TAG}" -b "${CRAWL_TAG}" \
+    && if [ -n "${UPSTREAM_COMMIT:-}" ] && [ "$CRAWL_TAG" = "ref-$UPSTREAM_COMMIT" ]; then \
+         # Crawl uses git describe. Fetch tag history without unrelated file contents.
+         git clone --filter=blob:none --no-checkout "${CRAWL_REPO}" /build/crawl \
+         && cd /build/crawl \
+         && git checkout --detach "$UPSTREAM_COMMIT"; \
+       else \
+         git clone "${CRAWL_REPO}" --depth 1 /build/crawl \
+         && cd /build/crawl \
+         && git fetch origin tag "${CRAWL_TAG}" --no-tags \
+         && git checkout "tags/${CRAWL_TAG}" -b "${CRAWL_TAG}"; \
+       fi \
+    && git describe > /tmp/crawl-version \
     && git rev-parse HEAD > /tmp/upstream-commit \
     && { [ -z "${UPSTREAM_COMMIT:-}" ] || [ "$(cat /tmp/upstream-commit)" = "$UPSTREAM_COMMIT" ]; } \
     && git submodule update --init
@@ -61,6 +69,7 @@ LABEL org.opencontainers.image.version="${CRAWL_TAG}"
 
 COPY --from=builder /tmp/upstream-commit /usr/share/upstream-commit
 COPY --from=builder /tmp/crawl-tag /app/crawl-tag
+COPY --from=builder /tmp/crawl-version /app/crawl-version
 COPY --from=builder /build/crawl/crawl-ref/source/ /app/source/
 COPY --from=builder /build/crawl/crawl-ref/settings/ /app/settings/
 COPY --from=builder /build/crawl/crawl-ref/docs/ /app/docs/

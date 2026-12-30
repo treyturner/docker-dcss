@@ -1,5 +1,5 @@
-name: Build and publish dev
-run-name: ${{ github.event_name == 'workflow_dispatch' && format('Manually triggered dev build of {0}', inputs.upstream-ref || 'latest upstream release') || 'Automated dev build of latest upstream release' }}
+name: Build and publish DCSS
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Manually triggered build of {0}', inputs.upstream-ref || 'latest upstream release') || 'Automated build of latest upstream release' }}
 
 on:
   push:
@@ -7,41 +7,72 @@ on:
   workflow_dispatch:
     inputs:
       upstream-ref:
+        description: Upstream tag (blank selects newest stable), branch or full SHA (test only)
         required: false
         type: string
 
 jobs:
-  build-and-publish-dev:
-    runs-on: ubuntu-latest
+  qualify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      publish: ${{ steps.release.outputs.publish }}
+      commit: ${{ steps.release.outputs.commit }}
+      attempt: ${{ steps.release.outputs.attempt }}
+      shipment: ${{ steps.image.outputs.shipment-id }}
+      checksum: ${{ steps.image.outputs.receipt-sha256 }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Resolve the upstream source
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.upstream-ref }}
+        run: bash .github/scripts/resolve.sh "$TAG"
+
+      - name: Build and test DCSS
+        id: image
+        uses: treyturner/gha/actions/container-build-test@911c0532d2b649e35bf3c91a6d3a5265adb7fbd4
+        with:
+          image: dcss:ci
+          platforms: linux/amd64
+          cache-scope: dcss
+          build-args: CRAWL_TAG=${{ steps.release.outputs.tag }}
+          upstream-commit: ${{ steps.release.outputs.commit }}
+          expected-version: ${{ steps.release.outputs.tag }}
+          test-path: .github/scripts/smoke.sh
+          shipment: ${{ github.ref == 'refs/heads/main' && steps.release.outputs.publish == 'true' }}
+
+  deliver:
+    needs: qualify
+    if: github.ref == 'refs/heads/main' && needs.qualify.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: publish-dcss
+      queue: max
     permissions:
       contents: read
       packages: write
     steps:
-      - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
-
-      - name: Build
-        id: build
-        uses: ./.github/actions/build
+      - uses: treyturner/gha/actions/container-publish@0a4dcd1a968565cd5f432d04910f2d4ef709d908
         with:
-          label: 'dev'
-          repos: |
-            ghcr.io/treyturner/dcss
-            forgejo.treyturner.info/treyturner/dcss
-            docker.io/treyturner/dcss
-          upstream-ref: ${{ inputs.upstream-ref }}
-
-      - name: Test
-        uses: ./.github/actions/test
-        with:
-          image-ref: ${{ steps.build.outputs.primary-ref }}
-          crawl-tag: ${{ steps.build.outputs.crawl-tag }}
-
-      - name: Publish
-        uses: ./.github/actions/publish
-        with:
-          dockerhub-username: ${{ vars.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
-          github-token: ${{ github.token }}
+          mode: mutable
+          release-format: numeric
+          cache-scope: dcss
+          test-path: .github/scripts/smoke.sh
+          upstream: crawl/crawl
+          request: ${{ needs.qualify.outputs.tag }}
+          expected-version: ${{ needs.qualify.outputs.tag }}
+          upstream-commit: ${{ needs.qualify.outputs.commit }}
+          producer-attempt: ${{ needs.qualify.outputs.attempt }}
+          shipment-id: ${{ needs.qualify.outputs.shipment }}
+          receipt-sha256: ${{ needs.qualify.outputs.checksum }}
+          dockerhub-user: ${{ vars.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
           forgejo-token: ${{ secrets.FORGEJO_REGISTRY_TOKEN }}
-          refs: ${{ steps.build.outputs.refs }}

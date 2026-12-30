@@ -22,12 +22,15 @@ The entrypoint caps the soft open-file limit at 4096 (preserving lower limits) t
 
 ## Image Tags
 
-Every push to `main` builds and publishes a **dev** image. When ready, a dev image is promoted to a **release** tag.
+Pushes to `main` and manual rebuilds on `main` use the same tests and automatic
+promotion rules. Version tags are mutable. Rebuilding a published release
+replaces the version tag with the newly tested image. Pin a digest for
+reproducible deployments.
 
 | Tag | Description |
 | --- | --- |
 | `<version>-dev` | Development build from `main` (e.g. `0.35.0-dev`) |
-| `<version>` | Stable release promoted from the corresponding dev tag (e.g. `0.35.0`) |
+| `<version>` | Tested image for a published stable release (e.g. `0.35.0`) |
 | `latest` | Points to the most recent stable release |
 
 ## Configuration
@@ -190,10 +193,29 @@ docker build --build-arg CRAWL_TAG=0.34.0 -t dcss .
 | `CRAWL_TAG` | _(latest upstream)_ | Version tag to build; appears in the lobby UI |
 | `UPSTREAM_COMMIT` | _(optional)_ | Require the checked-out tag to match this full Git commit SHA before compilation. |
 
-Pull requests resolve the latest numeric DCSS release and its commit before
-building. The shared action builds one Linux amd64 image, checks its version
-label and the recorded source commit, and runs the [smoke test](.github/scripts/smoke.sh).
-This verifies the tag marker, the Crawl binary, and the running WebTiles lobby,
-custom banner and browser script with temporary data and no published ports.
-The PR uploads only a test report. Dev builds and manual promotion retain their
-existing triggers and tag selection.
+Pull requests and pushes to `main` select the highest numeric stable GitHub
+release (`X.Y.Z`). To rebuild an older version, run **Build and publish DCSS**
+on `main` with `upstream-ref` set to the tag, for example `0.34.1`.
+Only tags that fit a registry name with the run suffix can publish.
+Other Git tags such as prereleases stop at dev. To test a branch or a full
+commit SHA fetchable from upstream, use the same input. A tag takes precedence over a same-named
+branch. Use `refs/heads/<branch>` to explicitly request a branch.
+
+The shared action builds one Linux amd64 image per run, checks its version
+label and pinned source commit, and runs the [smoke test](.github/scripts/smoke.sh).
+It checks the tag marker, Crawl binary and WebTiles lobby, custom banner and
+browser script with temporary data and no published ports. PRs, non-main
+dispatches and branch or commit overrides upload only a test report.
+
+For delivery, a separate job rechecks the tag and copies the tested index to
+GHCR, Docker Hub and Forgejo as `<tag>-dev-<run>.<attempt>`. It verifies the
+root, amd64 manifest and provenance descriptor, then updates `<tag>-dev`.
+Only a matching stable release advances to `<tag>`. Only the highest stable
+version can advance `latest`, after all version tags agree. No separate
+promotion dispatch is needed.
+
+If delivery fails, rerun the failed job to retry missing writes from the
+retained image while the wrapper is current on `main` and the upstream tag
+still points to the same commit. A newer candidate for the same tag takes
+precedence. If the old run is stale, use the newer run or start a fresh build
+on `main` for that tag.

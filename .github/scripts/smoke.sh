@@ -10,7 +10,12 @@ marker=$(docker run --rm "${opts[@]}" --entrypoint cat "$image" /app/crawl-tag)
 version=$(docker run --rm "${opts[@]}" --entrypoint ./crawl "$image" -version)
 read -r first_line <<< "$version"
 echo "$first_line"
-[[ $first_line == "Crawl version $tag" ]] || { echo "Expected Crawl version $tag" >&2; exit 1; }
+expected=$tag
+if [[ $tag =~ ^ref-[0-9a-f]{40}$ ]]; then
+  expected=$(docker run --rm "${opts[@]}" --entrypoint cat "$image" /app/crawl-version)
+  [[ -n $expected ]]
+fi
+[[ $first_line == "Crawl version $expected" ]] || { echo "Expected Crawl version $expected" >&2; exit 1; }
 
 # Use the real entrypoint with ephemeral saves. No host ports or network access.
 server=$(docker create "${opts[@]}" -e DCSS_BIND_ADDRESS=127.0.0.1 "$image")
