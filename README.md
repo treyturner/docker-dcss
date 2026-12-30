@@ -188,3 +188,12 @@ docker build --build-arg CRAWL_TAG=0.34.0 -t dcss .
 | --- | --- | --- |
 | `CRAWL_REPO` | `https://github.com/crawl/crawl` | Git repository to clone |
 | `CRAWL_TAG` | _(latest upstream)_ | Version tag to build; appears in the lobby UI |
+| `UPSTREAM_COMMIT` | _(optional)_ | Require the checked-out tag to match this full Git commit SHA before compilation. |
+
+Pull requests resolve the latest numeric DCSS release and its commit before
+building. The shared action builds one Linux amd64 image, checks its version
+label and the recorded source commit, and runs the [smoke test](.github/scripts/smoke.sh).
+This verifies the tag marker, the Crawl binary, and the running WebTiles lobby,
+custom banner and browser script with temporary data and no published ports.
+The PR uploads only a test report. Dev builds and manual promotion retain their
+existing triggers and tag selection.
