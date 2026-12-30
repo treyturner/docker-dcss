@@ -7,41 +7,70 @@ on:
   workflow_dispatch:
     inputs:
       upstream-ref:
+        description: Upstream Git tag (blank selects the latest stable release)
         required: false
         type: string
 
 jobs:
-  build-and-publish-dev:
-    runs-on: ubuntu-latest
+  qualify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      commit: ${{ steps.release.outputs.commit }}
+      attempt: ${{ steps.release.outputs.attempt }}
+      shipment: ${{ steps.image.outputs.shipment-id }}
+      checksum: ${{ steps.image.outputs.receipt-sha256 }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Resolve the upstream tag and commit
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.upstream-ref }}
+        run: bash .github/scripts/resolve.sh "$TAG"
+
+      - name: Build and test DCSS
+        id: image
+        uses: treyturner/gha/actions/container-build-test@911c0532d2b649e35bf3c91a6d3a5265adb7fbd4
+        with:
+          image: dcss:ci
+          platforms: linux/amd64
+          cache-scope: dcss
+          build-args: CRAWL_TAG=${{ steps.release.outputs.tag }}
+          upstream-commit: ${{ steps.release.outputs.commit }}
+          expected-version: ${{ steps.release.outputs.tag }}
+          test-path: .github/scripts/smoke.sh
+          shipment: ${{ github.ref == 'refs/heads/main' }}
+
+  deliver:
+    needs: qualify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: publish-dcss-dev
+      queue: max
     permissions:
       contents: read
       packages: write
     steps:
-      - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
-
-      - name: Build
-        id: build
-        uses: ./.github/actions/build
+      - uses: treyturner/gha/actions/container-publish@bde27ea61e9aed5f82ca694201a831c28210c62e
         with:
-          label: 'dev'
-          repos: |
-            ghcr.io/treyturner/dcss
-            forgejo.treyturner.info/treyturner/dcss
-            docker.io/treyturner/dcss
-          upstream-ref: ${{ inputs.upstream-ref }}
-
-      - name: Test
-        uses: ./.github/actions/test
-        with:
-          image-ref: ${{ steps.build.outputs.primary-ref }}
-          crawl-tag: ${{ steps.build.outputs.crawl-tag }}
-
-      - name: Publish
-        uses: ./.github/actions/publish
-        with:
-          dockerhub-username: ${{ vars.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
-          github-token: ${{ github.token }}
+          mode: dev-only
+          cache-scope: dcss
+          test-path: .github/scripts/smoke.sh
+          upstream: crawl/crawl
+          request: ${{ needs.qualify.outputs.tag }}
+          expected-version: ${{ needs.qualify.outputs.tag }}
+          upstream-commit: ${{ needs.qualify.outputs.commit }}
+          producer-attempt: ${{ needs.qualify.outputs.attempt }}
+          shipment-id: ${{ needs.qualify.outputs.shipment }}
+          receipt-sha256: ${{ needs.qualify.outputs.checksum }}
+          dockerhub-user: ${{ vars.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
           forgejo-token: ${{ secrets.FORGEJO_REGISTRY_TOKEN }}
-          refs: ${{ steps.build.outputs.refs }}

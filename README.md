@@ -190,10 +190,22 @@ docker build --build-arg CRAWL_TAG=0.34.0 -t dcss .
 | `CRAWL_TAG` | _(latest upstream)_ | Version tag to build; appears in the lobby UI |
 | `UPSTREAM_COMMIT` | _(optional)_ | Require the checked-out tag to match this full Git commit SHA before compilation. |
 
-Pull requests resolve the latest numeric DCSS release and its commit before
-building. The shared action builds one Linux amd64 image, checks its version
+Pull requests and pushes to `main` resolve the latest numeric DCSS release
+and its commit before building. Manual builds also accept an explicit upstream
+Git tag in `upstream-ref` (for example, `0.34.1`). It must fit a registry tag
+with the run suffix and pass the same checks. Branches and commit IDs are
+not tag overrides.
+
+The shared action builds one Linux amd64 image, checks its version
 label and the recorded source commit, and runs the [smoke test](.github/scripts/smoke.sh).
 This verifies the tag marker, the Crawl binary, and the running WebTiles lobby,
 custom banner and browser script with temporary data and no published ports.
-The PR uploads only a test report. Dev builds and manual promotion retain their
-existing triggers and tag selection.
+PRs and manual builds off `main` upload only a test report.
+
+For pushes and manual builds on `main`, a separate job rechecks the upstream
+tag and copies the tested image index to GHCR, Docker Hub and Forgejo as
+`<tag>-dev-<run>.<attempt>`. It verifies the index, amd64 manifest and
+provenance before updating `<tag>-dev`. If delivery fails, rerun the failed
+job to retry missing writes using the retained image. Confirm delivery
+succeeded on all three registries before using the manual promotion workflow.
+Only manual promotion updates stable tags and `latest`.
