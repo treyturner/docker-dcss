@@ -23,7 +23,7 @@ elif [[ $ref == refs/heads/* ]]; then
   source=$ref
 else
   source="refs/tags/$ref"
-  if ! [[ $ref =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  if [[ -n ${1:-} ]]; then
     refs=$(git ls-remote --refs https://github.com/crawl/crawl.git "$source" "refs/heads/$ref")
     if ! grep -Fq $'\t'"$source" <<< "$refs"; then source="refs/heads/$ref"; fi
   fi

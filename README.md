@@ -198,7 +198,7 @@ release (`X.Y.Z`). To rebuild an older version, run **Build and publish DCSS**
 on `main` with `upstream-ref` set to the tag, for example `0.34.1`.
 Only tags that fit a registry name with the run suffix can publish.
 Other Git tags such as prereleases stop at dev. To test a branch or a full
-commit SHA, use the same input. A tag takes precedence over a same-named
+commit SHA fetchable from upstream, use the same input. A tag takes precedence over a same-named
 branch. Use `refs/heads/<branch>` to explicitly request a branch.
 
 The shared action builds one Linux amd64 image per run, checks its version
