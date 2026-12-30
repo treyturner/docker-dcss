@@ -25,6 +25,7 @@ RUN --mount=type=cache,target=/var/cache/apk \
         perl \
     && pip install pyyaml
 
+ARG UPSTREAM_COMMIT
 RUN set -eux \
     && if [ -z "${CRAWL_TAG:-}" ]; then \
          CRAWL_TAG=$(curl -fsSL \
@@ -37,6 +38,8 @@ RUN set -eux \
     && cd /build/crawl \
     && git fetch origin tag "${CRAWL_TAG}" --no-tags \
     && git checkout tags/"${CRAWL_TAG}" -b "${CRAWL_TAG}" \
+    && git rev-parse HEAD > /tmp/upstream-commit \
+    && { [ -z "${UPSTREAM_COMMIT:-}" ] || [ "$(cat /tmp/upstream-commit)" = "$UPSTREAM_COMMIT" ]; } \
     && git submodule update --init
 
 RUN cd /build/crawl/crawl-ref/source \
@@ -53,6 +56,10 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 
 FROM python:3.13-alpine AS runtime
 
+ARG CRAWL_TAG
+LABEL org.opencontainers.image.version="${CRAWL_TAG}"
+
+COPY --from=builder /tmp/upstream-commit /usr/share/upstream-commit
 COPY --from=builder /tmp/crawl-tag /app/crawl-tag
 COPY --from=builder /build/crawl/crawl-ref/source/ /app/source/
 COPY --from=builder /build/crawl/crawl-ref/settings/ /app/settings/
