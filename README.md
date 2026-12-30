@@ -205,7 +205,10 @@ PRs and manual builds off `main` upload only a test report.
 For pushes and manual builds on `main`, a separate job rechecks the upstream
 tag and copies the tested image index to GHCR, Docker Hub and Forgejo as
 `<tag>-dev-<run>.<attempt>`. It verifies the index, amd64 manifest and
-provenance before updating `<tag>-dev`. If delivery fails, rerun the failed
-job to retry missing writes using the retained image. Confirm delivery
+provenance descriptor before updating `<tag>-dev`. If delivery fails, rerun the
+failed job to retry missing writes from the retained image while the wrapper
+is still current on `main` and the upstream tag still points to the same commit.
+A newer candidate for the same tag takes precedence. If the old run is stale,
+use the newer run or start a fresh build on `main` for that tag. Confirm delivery
 succeeded on all three registries before using the manual promotion workflow.
 Only manual promotion updates stable tags and `latest`.
